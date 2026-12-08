@@ -1,11 +1,12 @@
 from flask import Flask, jsonify, request
-import os
+import os, json, uuid
+from datetime import datetime, timezone
 import requests
 
 app = Flask(__name__)
 
 ANALYZER_URL = os.environ.get("ANALYZER_URL", "http://analyzer:8002")
-
+AUDIT_LOG = os.environ.get("AUDIT_LOG", "/audit/audit.log")
 @app.get("/healthz")
 def healthz():
     return jsonify(ok=True)
@@ -39,4 +40,24 @@ def ingest():
         req.raise_for_status()
     except requests.RequestException as e:
         return jsonify(error="analyzer unavailable"), 503
-    return jsonify(status="accepted", alerts=req.json()), 200
+    return jsonify(status="accepted", alerts=req.json().get("alerts", [])), 200
+
+@app.after_request
+def audit(response):
+    if request.path == "/healthz":
+        return response
+    else:
+        record = {
+            "request_id": str(uuid.uuid4()),
+            "method": request.method,
+            "path": request.path,
+            "source_ip": request.remote_addr,
+            "status": response.status_code,
+            "received_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+        }
+        try:
+            with open(AUDIT_LOG, "a") as f:
+                f.write(json.dumps(record) + "\n")
+        except Exception as e:
+            app.logger.error("audit write failed: %s", e)
+    return response

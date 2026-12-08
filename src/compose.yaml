@@ -35,6 +35,8 @@ services:
   ingester:
     build: services/ingester
     environment: *config
+    volumes:
+      - audit-log:/audit
     depends_on:
       -  analyzer
     ports:
@@ -43,3 +45,4 @@ services:
 
 volumes: 
   storage-data:
+  audit-log:
