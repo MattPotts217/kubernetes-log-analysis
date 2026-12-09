@@ -25,6 +25,13 @@ spec:
           envFrom:
             - configMapRef:
                 name: log-analyzer-config
+                    readinessProbe:
+          httpGet: { path: /healthz, port: {{ ports.storage }} }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: {{ ports.storage }} }
+            periodSeconds: 10
+          resources: {{ resources.storage | to_json }}
           volumeMounts:
             - name: data
               mountPath: /data

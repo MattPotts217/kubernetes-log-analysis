@@ -41,6 +41,14 @@ services:
       -  analyzer
     ports:
       - "8003:8003"
+  audit-sidecar:
+    build: services/ingester
+    command: ["python", "-u", "sidecar.py"]
+    environment: *config
+    volumes:
+      - audit-log:/audit
+    depends_on:
+      - storage
 
 
 volumes: 

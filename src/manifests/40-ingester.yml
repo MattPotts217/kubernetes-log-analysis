@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ingester
+  namespace: {{ app_namespace }}
+spec:
+  replicas: {{ replicas.ingester }}
+  selector:
+    matchLabels:
+      app: ingester
+  template:
+    metadata:
+      labels:
+        app: ingester
+    spec:
+      volumes:
+        - name: audit
+          emptyDir: {}
+      containers:
+        - name: ingester
+          image: "{{ image_repo }}:ingester-{{ image_tag_ingester }}"
+          ports:
+            - containerPort: {{ ports.ingester }}
+          envFrom:
+            - configMapRef:
+                name: log-analyzer-config
+          volumeMounts:
+            - name: audit
+              mountPath: /audit
+          readinessProbe:
+            httpGet: { path: /healthz, port: {{ ports.ingester }} }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: {{ ports.ingester }} }
+            periodSeconds: 10
+          resources: {{ resources.ingester | to_json }}
+        - name: audit-sidecar
+          image: "{{ image_repo }}:ingester-{{ image_tag_ingester }}"
+          command: ["python", "-u", "sidecar.py"]
+          envFrom:
+            - configMapRef:
+                name: log-analyzer-config
+          volumeMounts:
+            - name: audit
+              mountPath: /audit
+          resources: {{ resources.audit_sidecar | to_json }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingester
+  namespace: {{ app_namespace }}
+spec:
+  type: NodePort
+  selector:
+    app: ingester
+  ports:
+    - port: {{ ports.ingester }}
+      targetPort: {{ ports.ingester }}
+      nodePort: {{ node_ports.ingester }}

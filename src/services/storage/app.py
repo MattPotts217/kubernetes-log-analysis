@@ -93,7 +93,7 @@ def get_failed_logins():
         failed_logins = connection.execute(
             "SELECT * FROM failed_logins ORDER BY received_at DESC"
         ).fetchall()
-        return jsonify(failed_logins=failed_logins), 200
+        return jsonify(failed_logins=[dict(r) for r in failed_logins]), 200
     except Exception as e:
         return jsonify(f"Unable to get failed logins: {e}"), 500
     
@@ -103,7 +103,7 @@ def get_audits():
         audits = connection.execute(
             "SELECT * FROM audit_records ORDER BY received_at"
         ).fetchall()
-        return jsonify(audits=audits), 200
+        return jsonify(audits=[dict(r) for r in audits]), 200
     except Exception as e:
         return jsonify(f"Unable to get audit records"), 500
     

@@ -80,7 +80,7 @@ def check_exfil(log):
         severity, confidence = None, None
 
     source_ip = log.get("source_ip")
-    event_time = log.get("event_time")
+    event_time = log.get("timestamp")
     return {
         "rule": "exfiltration",
         "severity": severity,
@@ -95,7 +95,7 @@ def check_brute_force(log,count):
     if count != BRUTE_FORCE_THRESHOLD + 1:
         return None
     source_ip = log.get("source_ip")
-    event_time = log.get("event_time")
+    event_time = log.get("timestamp")
     return {
         "rule": "brute_force",
         "severity": "critical",
