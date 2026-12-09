@@ -25,9 +25,9 @@ spec:
           envFrom:
             - configMapRef:
                 name: log-analyzer-config
-                    readinessProbe:
-          httpGet: { path: /healthz, port: {{ ports.storage }} }
-            periodSeconds: 5
+          readinessProbe:
+            httpGet: { path: /healthz, port: {{ ports.storage }} }
+              periodSeconds: 5
           livenessProbe:
             httpGet: { path: /healthz, port: {{ ports.storage }} }
             periodSeconds: 10
