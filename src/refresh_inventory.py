@@ -26,4 +26,4 @@ generate_rke2_playbooks(slice, fablib, NETWORK_NAME)
 
 node1 = slice.get_node("node1")
 print("Tunnel to the nginx demo:")
-print(f"  ssh -F .fabric/ssh_config -i keys/slice_key -N -L 8080:192.168.1.1:30090 ubuntu@{node1.get_management_ip()}")
+print(f"  ssh -F .fabric/ssh_config -i keys/slice_key -N -L 8080:192.168.1.1:30082 ubuntu@{node1.get_management_ip()}")
