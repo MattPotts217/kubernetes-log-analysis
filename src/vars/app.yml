@@ -34,4 +34,4 @@ replicas:
   analyzer_max: 8
   ingester: 1
   dashboard: 1
-analyzer_cpu_target: 2 # VERY low because loadgen does not use a lot of cpu.
+analyzer_cpu_target: 10 # VERY low because loadgen does not use a lot of cpu.
