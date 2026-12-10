@@ -72,9 +72,9 @@ def check_exfil(log):
     ratio = size / EXFIL_BYTES
     if ratio > 10:
         severity, confidence = "critical", 0.9
-    elif 2 <= ratio <= 9:
+    elif ratio >= 2:
         severity, confidence = "high", 0.7
-    elif 1 <= ratio <= 2:
+    elif ratio > 1:
         severity, confidence = "medium", 0.5
     else:
         severity, confidence = None, None
