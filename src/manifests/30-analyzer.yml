@@ -4,7 +4,6 @@ metadata:
   name: analyzer
   namespace: {{ app_namespace }}
 spec:
-  replicas: {{replicas.analyzer_min}}
   selector:
     matchLabels:
       app: analyzer
