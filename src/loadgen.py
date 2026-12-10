@@ -54,7 +54,7 @@ def sqli_attack():
 
 def exfil_attack():
     size = random.choice([150 * MB, 2500 * MB])  #
-    return "data_exfiltration", [{
+    return "exfiltration", [{
         "timestamp": now(), "source_ip": rand_ip("198.51"), "event_type": "file_transfer",
         "service": "nginx", "details": f"GET /export/db.tar.gz {size} bytes", "bytes": size}]
 
@@ -129,9 +129,9 @@ def report(stats, elapsed, final=False):
     if final:
         print("\nStatus codes:", ", ".join(f"{k}: {v}" for k, v in sorted(status.items(), key=str)))
         print("\nRule                 attacks sent   alerts returned")
-        for rule in ["sql_injection", "data_exfiltration", "brute_force"]:
+        for rule in ["sql_injection", "exfiltration", "brute_force"]:
             print(f"{rule:20s} {attacks.get(rule, 0):12d}   {alerts.get(rule, 0):15d}")
-        extra = set(alerts) - {"sql_injection", "data_exfiltration", "brute_force"}
+        extra = set(alerts) - {"sql_injection", "exfiltration", "brute_force"}
         for rule in sorted(extra):
             print(f"{rule:20s} {'-':>12s}   {alerts[rule]:15d}")
         print(f"\nThroughput: {sent / elapsed:.1f} req/s over {elapsed:.0f} s")
