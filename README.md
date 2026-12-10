@@ -120,3 +120,14 @@ An IP gets at most one brute-force alert per 60-second window. Storage enforces 
 - **alerts**: `id` (UUID), `rule`, `severity`, `confidence`, `source_ip`, `event_time`, `received_at`, `description`
 - **failed_logins**: `source_ip`, `received_at`, indexed on `(source_ip, received_at)`
 - **audit_records**: `id`, `request_id`, `method`, `path`, `source_ip`, `status`, `received_at`. Append-only
+
+# Opening SSH Tunnel
+When deploying the entire application onto FABRIC, you'll need to open an SSH tunnel to properly test the application. 
+
+in `/src`:
+
+```
+ssh -F .fabric/ssh_config -i keys/slice_key -N -L 8080:192.168.1.1:30082 ubuntu@<slice_ip>
+```
+
+Then open the dashboard at `localhost:8080`
